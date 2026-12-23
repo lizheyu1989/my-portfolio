@@ -1,0 +1,611 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>栖页 · 东九湖湖心岛的一天</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23f6e7cb'/%3E%3Cpath d='M14 44c8-16 20-22 36-22-2 14-10 24-26 26z' fill='%23e08a4f'/%3E%3Cpath d='M18 42c8-10 18-16 30-18' stroke='%23fbf3e4' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<style>:root{
+  --ink:#4b3f33; --ink2:#7a6a58; --line:#e6d7bd; --card:#fffdf7; --soft:#f6e7cb;
+  --accent:#e08a4f; --accent2:#7fae8b; --blue:#6f9fb5; --shadow:0 10px 30px rgba(120,90,50,.16);
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;overflow:hidden;background:#f4e6cc;color:var(--ink);
+  font-family:"Microsoft YaHei","PingFang SC","Hiragino Sans GB","Noto Sans CJK SC",sans-serif;}
+#gl{position:fixed;inset:0;width:100%;height:100%;display:block;outline:none;cursor:grab}
+#gl.drag{cursor:grabbing}
+.stat{display:inline-flex;align-items:center;gap:5px;font-size:11px;color:var(--ink);margin-left:10px;white-space:nowrap}
+.stat i{font-style:normal;opacity:.75}
+.stat b{display:inline-block;width:54px;height:6px;border-radius:3px;background:rgba(120,90,50,.2);overflow:hidden}
+.stat u{display:block;height:100%;width:100%;background:#7fae8b;border-radius:3px;transition:width .3s}
+#statMood u{background:#e08a4f}
+.stat em{font-style:normal;font-variant-numeric:tabular-nums;min-width:22px}
+.stat.low u{background:#d9624e !important}
+.stat.low em{color:#c2503c}
+.stat.good em{color:#4f8a63}
+.hs .aff{display:none;align-items:center;gap:4px;margin-left:2px;font-size:11px;line-height:1;color:#d9627e}
+.hs .aff.on{display:inline-flex}
+.hs .aff b{position:relative;display:inline-block;width:44px;height:6px;border-radius:3px;background:rgba(120,90,50,.2);overflow:hidden}
+.hs .aff b u{display:block;height:100%;width:0;background:#e0607f;border-radius:3px;transition:width .35s}
+.hs .aff b::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(60,50,40,.4)}
+.hs .aff.fr{color:#c08a1e}
+.hs .aff.fr b u{background:#e8b84a}
+#affPops{position:fixed;inset:0;pointer-events:none;overflow:hidden;z-index:8}
+.aff-pop{position:absolute;transform:translate(-50%,-50%);font-size:15px;font-weight:700;color:#d9627e;text-shadow:0 1px 0 #fff,0 0 8px #fff,0 0 2px #fff;animation:affpop 1.15s ease-out forwards;white-space:nowrap}
+.aff-pop.big{font-size:17px;color:#c08a1e}
+@keyframes affpop{0%{opacity:0;transform:translate(-50%,-20%)}18%{opacity:1}100%{opacity:0;transform:translate(-50%,-210%)}}
+#relPanel{position:fixed;z-index:9;right:14px;top:57px;width:min(340px,calc(100vw - 28px));max-height:calc(100dvh - 72px);overflow:auto;padding:17px;border:1px solid #d9d4bc;background:#fdf9ec;color:#3d4635;border-radius:15px;box-shadow:0 14px 36px #191e2847}
+#relPanel header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:8px}
+#relPanel h2,#relPanel h3,#relPanel p{margin:0}
+#relPanel h2{font-family:SimSun,serif;font-size:25px}
+#relPanel h3{font-size:13px;color:#6a765d;margin:12px 0 6px}
+.rel-tip{font-size:12px;color:#6a765d;line-height:1.6;margin-bottom:2px !important}
+.rel-row{display:grid;grid-template-columns:92px 1fr 62px;align-items:center;gap:8px;padding:6px 8px;margin-bottom:5px;border-left:2px solid #9bac87;background:#edeee3;font-size:13px}
+.rel-row.fr{border-left-color:#e0b54a;background:#fbf3dc}
+.rel-row span{display:block;line-height:1.25}
+.rel-row small{display:block;font-size:11px;color:#7b8672}
+.rel-row b{position:relative;height:7px;border-radius:4px;background:rgba(120,90,50,.18);overflow:hidden}
+.rel-row b u{display:block;height:100%;width:0;background:#e0607f;border-radius:4px;transition:width .35s}
+.rel-row.fr b u{background:#e8b84a}
+.rel-row b::after{content:"";position:absolute;left:50%;top:0;bottom:0;width:1px;background:rgba(60,50,40,.35)}
+.rel-row em{font-style:normal;font-variant-numeric:tabular-nums;text-align:right;color:#56644d;font-size:12px}
+.rel-row.fr em{color:#b07d14;font-weight:700}
+#moodPanel .g-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 30px 20px;max-width:440px;width:88vw;box-shadow:0 20px 60px rgba(60,40,20,.35);text-align:center;color:#5b4636}
+#moodPanel .g-t{font-size:20px;letter-spacing:2px;margin-bottom:4px}
+#moodPanel input[type=range]{width:100%;margin:16px 0 10px;accent-color:#e08a4f}
+#moodPanel .g-tip{font-size:13px;margin-bottom:14px}
+#moodPanel .g-tip b{font-size:20px;color:#e08a4f}
+#vignette{position:fixed;inset:0;pointer-events:none;
+  background:radial-gradient(ellipse at 50% 50%, rgba(255,240,210,0) 68%, rgba(90,60,30,.10) 100%);
+  transition:background .8s}
+#vignette.warm{background:radial-gradient(ellipse at 40% 40%, rgba(255,214,150,.18) 0%, rgba(255,190,120,.08) 55%, rgba(120,70,30,.16) 100%)}
+#vignette.night{background:radial-gradient(ellipse at 50% 50%, rgba(20,30,70,0) 60%, rgba(10,14,40,.36) 100%)}
+#mood{position:fixed;inset:0;pointer-events:none;transition:backdrop-filter .7s ease}
+#warm{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .7s ease;mix-blend-mode:soft-light;
+  background:radial-gradient(ellipse at 50% 45%, rgba(255,216,152,.34) 0%, rgba(255,198,130,.18) 55%, rgba(255,182,112,.12) 100%)}
+#fade{position:fixed;inset:0;background:#fbf1df;opacity:0;pointer-events:none;transition:opacity .35s}
+#fade.on{opacity:1}
+#err{position:fixed;left:12px;bottom:12px;max-width:70%;font-size:12px;color:#b04a3a;white-space:pre-wrap;pointer-events:none}
+.hide{display:none !important}
+button{font-family:inherit;cursor:pointer}
+
+/* ---------- 顶部 ---------- */
+#hud{position:fixed;inset:0;pointer-events:none}
+#hud>*{pointer-events:auto}
+#topbar{position:absolute;left:14px;right:14px;top:12px;display:flex;justify-content:space-between;align-items:flex-start;gap:10px}
+.tb-l{display:flex;align-items:center;gap:10px;background:rgba(255,253,247,.9);border:1px solid var(--line);
+  border-radius:999px;padding:6px 16px 6px 8px;box-shadow:var(--shadow)}
+#clock{background:var(--accent);color:#fff;border-radius:999px;padding:3px 12px;font-weight:700;font-size:15px;letter-spacing:.5px}
+#place{font-size:15px;font-weight:600}
+#envTag{font-size:13px;color:var(--ink2);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:2px 10px}
+.tb-r{display:flex;gap:8px}
+.tbtn{background:rgba(255,253,247,.9);border:1px solid var(--line);border-radius:999px;padding:7px 14px;font-size:13px;color:var(--ink);
+  box-shadow:var(--shadow);transition:background .15s,transform .12s}
+.tbtn:hover{background:#fff;transform:translateY(-1px)}
+
+#side{position:absolute;right:14px;top:58px;width:268px;display:flex;flex-direction:column;gap:8px}
+.goal,.bag{background:rgba(255,253,247,.9);border:1px solid var(--line);border-radius:14px;padding:9px 12px;
+  box-shadow:var(--shadow);font-size:13.5px;line-height:1.65;display:flex;gap:8px;align-items:flex-start}
+.tag{flex:none;background:var(--soft);border:1px solid var(--line);border-radius:8px;padding:1px 7px;font-size:12px;color:var(--ink2);margin-top:1px}
+#bag{display:flex;flex-wrap:wrap;gap:6px}
+.it{display:inline-flex;align-items:center;gap:5px;background:#fff;border:1px solid var(--line);border-radius:999px;padding:2px 9px 2px 3px;font-size:12.5px}
+.it i{font-style:normal;width:20px;height:20px;border-radius:50%;background:var(--accent);color:#fff;font-size:12px;
+  display:inline-flex;align-items:center;justify-content:center}
+.it.g i{background:var(--accent2)} .it.b i{background:var(--blue)}
+.bag-empty{color:#a8977f;font-size:12.5px}
+
+#keys{position:absolute;left:50%;transform:translateX(-50%);bottom:10px;font-size:12.5px;color:#5f5142;
+  background:rgba(255,250,240,.82);border:1px solid var(--line);border-radius:999px;padding:5px 16px;white-space:nowrap}
+
+/* ---------- 热点标签 ---------- */
+#labels{position:fixed;inset:0;pointer-events:none;overflow:hidden}
+.hs{position:absolute;transform:translate(-50%,-100%);pointer-events:auto;display:flex;align-items:center;gap:6px;
+  background:rgba(255,253,247,.94);border:1px solid var(--line);border-radius:999px;padding:5px 12px 5px 8px;
+  font-size:13px;color:var(--ink);box-shadow:0 4px 14px rgba(120,90,50,.18);white-space:nowrap;
+  transition:opacity .25s, transform .15s, background .15s}
+.hs:hover{background:#fff;transform:translate(-50%,-104%) scale(1.04)}
+.hs .dot{width:10px;height:10px;border-radius:50%;background:var(--accent);box-shadow:0 0 0 3px rgba(224,138,79,.25);
+  animation:pulse 2.2s infinite}
+.hs.dim{opacity:0;pointer-events:none}
+.hs.cat .dot{background:#f0a35c}
+.hs.npc .dot{background:#7fae8b;box-shadow:0 0 0 3px rgba(127,174,139,.28);animation:none}
+.hs.npc{background:rgba(247,253,247,.94)}
+.hs.rain .dot{background:#5aa7d6;box-shadow:0 0 0 3px rgba(90,167,214,.3)}
+.hs.rain.ok .dot{background:var(--accent2);animation:none}
+.hs.rain.bad{animation:shake .35s}
+@keyframes pulse{0%,100%{box-shadow:0 0 0 3px rgba(224,138,79,.25)}50%{box-shadow:0 0 0 7px rgba(224,138,79,.08)}}
+@keyframes shake{0%,100%{margin-left:0}25%{margin-left:-6px}75%{margin-left:6px}}
+
+/* ---------- 叙事 ---------- */
+#narr{position:fixed;left:50%;transform:translateX(-50%);bottom:44px;width:min(760px,calc(100% - 32px));
+  background:linear-gradient(180deg,#fffdf7,#fbf4e6);border:1px solid var(--line);border-radius:16px;
+  box-shadow:var(--shadow);padding:12px 18px 12px;cursor:pointer;z-index:6}
+#narr.left{left:24px;transform:none;width:min(620px,calc(100% - 500px))}
+.n-head{font-size:12.5px;color:var(--accent);font-weight:700;letter-spacing:1px;margin-bottom:3px}
+.n-text{font-size:15.5px;line-height:1.85;min-height:56px;white-space:pre-wrap}
+.n-choices{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}
+.choice{text-align:left;border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:12px;
+  padding:7px 14px;font-size:14px;transition:transform .12s,border-color .12s,background .12s}
+.choice:hover{border-color:var(--accent);background:#fff7ea;transform:translateY(-1px)}
+.n-tip{font-size:11.5px;color:#b3a48e;margin-top:6px;text-align:right}
+
+#toasts{position:fixed;left:50%;transform:translateX(-50%);top:64px;display:flex;flex-direction:column;gap:8px;
+  align-items:center;pointer-events:none;z-index:8}
+.toast{background:rgba(75,63,51,.92);color:#fff8ea;border-radius:999px;padding:7px 18px;font-size:13.5px;
+  box-shadow:var(--shadow);animation:tin .35s ease-out}
+@keyframes tin{from{opacity:0;transform:translateY(-8px)}to{opacity:1;transform:none}}
+
+/* ---------- 底部操作条 ---------- */
+#bars{position:fixed;left:50%;transform:translateX(-50%);bottom:44px;z-index:6;display:flex;flex-direction:column;gap:8px;align-items:center}
+.bar{display:flex;align-items:center;gap:10px;background:rgba(255,253,247,.96);border:1px solid var(--line);
+  border-radius:999px;padding:8px 12px 8px 18px;box-shadow:var(--shadow)}
+.bar-t{font-size:14px;font-weight:600;margin-right:4px}
+.bbtn{border:1px solid var(--line);background:#fff;color:var(--ink);border-radius:999px;padding:6px 14px;font-size:13.5px;
+  transition:transform .12s,border-color .12s,background .12s}
+.bbtn:hover{border-color:var(--accent);transform:translateY(-1px)}
+.bbtn.main{background:var(--accent);border-color:var(--accent);color:#fff}
+.bbtn.main:hover{background:#d87c40}
+
+/* ---------- 音乐条 ---------- */
+#actBar{position:fixed;left:14px;bottom:44px;z-index:6}
+#actBar .bar-t{font-size:13px}
+#actBar .bbtn{padding:5px 11px;font-size:13px}
+#musicBar{max-width:calc(100vw - 24px);flex-wrap:wrap;justify-content:center;border-radius:18px}
+#musicTrack{max-width:min(260px,65vw);padding:5px;border:1px solid var(--line);border-radius:8px;background:var(--card);color:var(--ink)}
+#musicVolume{width:80px;accent-color:var(--accent)}
+#musicStatus{font-size:12px;color:var(--ink2)}
+@media (max-width:600px){.bar{flex-wrap:wrap;justify-content:center;border-radius:18px;max-width:calc(100vw - 24px)}}
+
+/* ---------- 读书面板 ---------- */
+body.reading #goal,body.reading #bag,body.reading #keys,body.reading #labels{opacity:0;pointer-events:none}
+#goal,#bag,#keys,#labels{transition:opacity .25s ease}
+#bookPanel{position:fixed;right:18px;top:50%;transform:translateY(-50%);width:min(430px,calc(100% - 36px));max-height:calc(100% - 40px);
+  overflow:auto;background:linear-gradient(180deg,#fffdf7,#fbf3e3);border:1px solid var(--line);border-radius:18px;
+  box-shadow:0 18px 50px rgba(120,90,50,.26);padding:16px 18px 16px;z-index:7}
+.bk-head{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:10px}
+#bkTitle{font-size:19px;font-weight:700}
+#bkSub{font-size:12.5px;color:var(--ink2);margin-left:8px}
+.bk-page{background:#fffdf5;border:1px solid #ead9bd;border-radius:12px;padding:14px 16px;min-height:150px;
+  font-size:15px;line-height:1.95;white-space:pre-wrap;box-shadow:inset 0 0 0 4px #fdf6e8}
+.bk-nav{display:flex;align-items:center;justify-content:center;gap:14px;margin:10px 0 4px;font-size:13px;color:var(--ink2)}
+.bk-marks-t{font-size:12.5px;color:var(--ink2);margin:8px 0 6px;letter-spacing:1px}
+#bkMarks{display:flex;flex-direction:column;gap:6px;max-height:170px;overflow:auto;padding-right:4px}
+.mk{border-left:4px solid var(--accent);background:#fff;border-radius:0 10px 10px 0;padding:6px 10px;font-size:13.5px;line-height:1.6;
+  box-shadow:0 2px 8px rgba(120,90,50,.08)}
+.mk .who{font-size:12px;color:#a08d76;margin-top:2px}
+.mk.mine{border-left-color:var(--accent2);background:#f6fbf5}
+.mk-empty{font-size:13px;color:#a8977f}
+.bk-form{margin-top:10px;background:#fff;border:1px dashed #e0c9a6;border-radius:12px;padding:10px}
+.bk-form textarea{width:100%;height:74px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:14px;
+  font-family:inherit;resize:none;outline:none;background:#fffdf7;color:var(--ink)}
+.bk-form textarea:focus,.bk-form input:focus{border-color:var(--accent)}
+.bk-form input{border:1px solid var(--line);border-radius:999px;padding:6px 12px;font-size:13px;font-family:inherit;
+  outline:none;background:#fffdf7;color:var(--ink);width:130px}
+.bk-row{display:flex;align-items:center;gap:8px;margin-top:8px;flex-wrap:wrap}
+#bkColors{display:flex;gap:6px}
+.sw{width:22px;height:22px;border-radius:50%;border:2px solid #fff;box-shadow:0 0 0 1px var(--line);cursor:pointer}
+.sw.on{box-shadow:0 0 0 2px var(--ink)}
+
+#shareModal{position:fixed;inset:0;background:rgba(60,45,30,.35);display:flex;align-items:center;justify-content:center;z-index:9}
+.sh-card{width:min(520px,calc(100% - 32px));background:var(--card);border:1px solid var(--line);border-radius:18px;
+  padding:18px 20px;box-shadow:0 20px 60px rgba(60,40,20,.3)}
+.sh-t{font-size:17px;font-weight:700;margin-bottom:6px}
+.sh-card p{font-size:13.5px;line-height:1.75;color:var(--ink2);margin:0 0 8px}
+#shText{width:100%;height:130px;border:1px solid var(--line);border-radius:10px;padding:8px 10px;font-size:12px;
+  font-family:Consolas,Menlo,monospace;resize:none;outline:none;background:#fffdf7;color:var(--ink)}
+.sh-msg{font-size:13px;color:var(--accent2);min-height:18px;margin-top:6px}
+
+/* ---------- 覆盖层 ---------- */
+.overlay{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;z-index:10;padding:16px;
+  background:linear-gradient(180deg,rgba(255,236,200,.55),rgba(250,220,180,.45));backdrop-filter:blur(3px)}
+#ending{background:linear-gradient(180deg,rgba(20,26,60,.45),rgba(20,20,50,.62))}
+.t-card{width:min(760px,100%);background:linear-gradient(180deg,#fffdf7,#fbf1dc);border:1px solid var(--line);border-radius:26px;
+  box-shadow:0 24px 70px rgba(120,80,30,.28);padding:26px 34px 22px;text-align:center}
+.t-kicker{font-size:12.5px;letter-spacing:2px;color:#a08d76}
+h1{font-size:64px;letter-spacing:14px;margin:6px 0 0 14px;font-weight:800;color:#5b4636}
+.t-sub{font-size:16px;color:var(--ink2);letter-spacing:4px;margin-top:2px}
+.t-lead{font-size:14.5px;line-height:1.95;color:#5f5142;margin:14px 0 16px}
+.t-cols{display:grid;grid-template-columns:repeat(3,1fr);gap:12px;text-align:left;margin-bottom:18px}
+.t-col{background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px 12px}
+.t-col b{display:block;font-size:13.5px;color:var(--accent);margin-bottom:4px}
+.t-col span{font-size:13px;line-height:1.7;color:#5f5142}
+.big{border:none;background:linear-gradient(180deg,#eb9a5e,#dd7d3f);color:#fff;font-size:18px;font-weight:700;letter-spacing:4px;
+  border-radius:999px;padding:12px 42px;box-shadow:0 8px 22px rgba(221,125,63,.38);transition:transform .14s, box-shadow .14s}
+.big:hover{transform:translateY(-2px);box-shadow:0 12px 28px rgba(221,125,63,.45)}
+.big.small{font-size:15px;padding:9px 26px;letter-spacing:2px}
+.big.ghost{background:#fff;color:var(--ink);border:1px solid var(--line);box-shadow:none}
+.t-foot{font-size:12px;color:#b3a48e;margin-top:14px}
+
+.h-card{width:min(680px,100%);background:var(--card);border:1px solid var(--line);border-radius:22px;padding:22px 26px;
+  box-shadow:0 20px 60px rgba(120,80,30,.28);text-align:center}
+.h-t{font-size:20px;font-weight:700;margin-bottom:12px}
+.h-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;text-align:left;margin-bottom:16px}
+.h-grid>div{background:#fff;border:1px solid var(--line);border-radius:12px;padding:8px 12px}
+.h-grid b{display:block;font-size:13.5px;color:var(--accent);margin-bottom:2px}
+.h-grid span{font-size:13px;line-height:1.65;color:#5f5142}
+
+.e-card{width:min(600px,100%);background:linear-gradient(180deg,#fffdf7,#fbf1dc);border:1px solid var(--line);border-radius:24px;
+  padding:26px 32px 22px;text-align:center;box-shadow:0 24px 70px rgba(10,10,40,.45)}
+.e-kicker{font-size:12.5px;letter-spacing:3px;color:#a08d76}
+.e-card h2{font-size:30px;letter-spacing:6px;margin:6px 0 12px;color:#5b4636}
+#eText{font-size:15.5px;line-height:2.05;color:#5f5142;white-space:pre-wrap}
+#eEggs{margin-top:12px;display:flex;flex-direction:column;gap:6px;font-size:13.5px;color:var(--ink2)}
+#eEggs div{background:#fff;border:1px solid var(--line);border-radius:10px;padding:6px 12px}
+.e-btns{display:flex;gap:12px;justify-content:center;margin-top:18px}
+
+@media (max-width:900px){
+  #side{width:210px}
+  #keys{display:none}
+  .t-cols,.h-grid{grid-template-columns:1fr}
+  h1{font-size:48px}
+}
+@media (max-height:700px){
+  .t-card{padding:16px 24px 14px}
+  h1{font-size:44px}
+  .t-lead{margin:8px 0 10px;font-size:13.5px;line-height:1.8}
+  .t-cols{margin-bottom:10px}
+}
+
+/* ---------- 环境面板 ---------- */
+#envPanel{position:fixed;right:14px;top:58px;width:288px;background:rgba(255,253,247,.96);border:1px solid var(--line);
+  border-radius:16px;box-shadow:var(--shadow);padding:12px 14px 14px;z-index:6}
+.env-t{font-size:14px;font-weight:700;margin-bottom:8px}
+.env-row{display:flex;align-items:center;gap:8px;margin-top:8px;font-size:13px}
+.env-k{flex:none;width:34px;color:var(--ink2)}
+.env-opts{display:flex;flex-wrap:wrap;gap:5px}
+.env-opts .bbtn{padding:4px 10px;font-size:12.5px}
+.env-opts .bbtn.on{background:var(--accent);color:#fff;border-color:var(--accent)}
+#envTime{flex:1;accent-color:var(--accent)}
+#envClock{flex:none;width:42px;text-align:right;font-variant-numeric:tabular-nums}
+.env-btns{justify-content:flex-end;margin-top:12px}
+.t-today{display:flex;align-items:center;justify-content:center;gap:8px;font-size:13.5px;color:var(--ink2);margin-bottom:10px}
+.t-today b{color:var(--ink);background:var(--soft);border:1px solid var(--line);border-radius:999px;padding:3px 12px}
+#gl{touch-action:none}
+.title-mark{padding:3px 7px;background:#e7ead9;color:#465d49;border-radius:4px}
+#field-count{margin-left:3px;color:#6b7858}
+#zoom-tools{position:absolute;bottom:15px;right:15px;display:flex;gap:6px}
+#zoom-tools button{min-width:36px;min-height:36px;padding:3px 9px;font-size:17px}
+#ambient-line{pointer-events:none;position:fixed;transform:translate(-50%,-100%);z-index:2;max-width:min(275px,75vw);width:max-content;
+  padding:5px 10px;background:#324940eb;color:#fff8e9;border:1px solid #fff6d799;border-radius:8px;font-size:13px;box-shadow:0 4px 15px #45352330}
+#fieldbook{position:fixed;z-index:9;right:14px;top:57px;width:min(345px,calc(100vw - 28px));max-height:calc(100dvh - 72px);overflow:auto;
+  padding:17px;border:1px solid #d9d4bc;background:#fdf9ec;color:#3d4635;border-radius:15px;box-shadow:0 14px 36px #191e2847}
+#fieldbook header{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-bottom:10px}
+#fieldbook h2,#fieldbook h3,#fieldbook p{margin:0}
+#fieldbook h2{font-family:SimSun,serif;font-size:25px}
+#fieldbook h3{font-size:13px;color:#6a765d;margin:12px 0 6px}
+#field-routes{display:grid;grid-template-columns:1fr 1fr;gap:5px}
+#field-routes button{border:1px solid #dcdcca;background:#f5f3e6;color:#394534;border-radius:6px;text-align:left;padding:7px 8px}
+#field-routes button:hover,#field-routes button.active{background:#e5ead9;border-color:#a6b89a}
+#field-routes strong,#field-routes span{display:block}
+#field-routes span,#field-notes p{font-size:12px;color:#56644d}
+#field-notes{display:grid;gap:6px}
+#field-notes>div{padding:6px 8px;border-left:2px solid #9bac87;background:#edeee3;font-size:13px}
+.hs.dim{opacity:.66;pointer-events:auto}
+.hs.dim:hover,.hs.dim:focus-visible{opacity:1}
+@media(max-width:670px){
+  #zoom-tools{bottom:8px;right:8px}
+  #zoom-tools button{min-width:32px;min-height:32px}
+  #keys{display:none}
+  #topbar{right:7px;left:7px;flex-wrap:wrap;gap:4px}
+  .tb-r{gap:4px}
+  .tbtn{padding:5px 7px;font-size:11px}
+  #side{top:66px;right:8px;width:min(233px,70vw)}
+  .bag{display:none}
+  #narr{bottom:45px}
+}
+
+
+#actBar{bottom:45px;z-index:3}
+body.field-open #actBar,body.field-open #labels{visibility:hidden}
+#fieldbook{z-index:10}
+#ambient-line{z-index:3}
+#near-interact{position:absolute;right:15px;bottom:62px;padding:8px 12px;display:flex;align-items:center;gap:7px;color:#3f5241}
+#near-interact kbd{font:inherit;background:#e8eddd;padding:1px 5px;border:1px solid #c6d2bc;border-radius:4px}
+@media(max-width:670px){#actBar{bottom:46px;max-width:96vw;overflow:auto}.tb-l{padding:3px 9px;gap:5px}#envTag{display:none}#side{top:71px}}
+#grill-bar{position:fixed;bottom:48px;left:50%;transform:translateX(-50%);z-index:8;width:max-content;max-width:96vw;flex-wrap:wrap}
+#grill-meter{width:94px;height:11px;accent-color:#b97751}
+@media(max-width:540px){#grill-bar{justify-content:center}.bar-t{font-size:12px}#grill-meter{width:66px}}
+:root{--ink:#32493e;--ink2:#626d5c;--card:#fffbed;--line:#d7d7c2;--soft:#e4e9d9;--accent:#456c59;--shadow:0 6px 18px #253a2921}
+#title{justify-content:flex-start;padding:clamp(18px,5vw,80px);background:linear-gradient(90deg,#15281f70,transparent 67%);backdrop-filter:none}
+.t-card{width:min(405px,100%);max-height:95dvh;overflow:auto;text-align:left;background:#faf7eaeF;border:1px solid #fff7dbbb;border-radius:6px 26px 6px 6px;box-shadow:0 18px 54px #15281f3b;padding:clamp(19px,2.2vw,36px)}
+.t-kicker{color:#586e58;font-size:12px;letter-spacing:.14em}
+h1{font:700 clamp(62px,8vw,96px)/1.1 SimSun,"Songti SC",serif;letter-spacing:.04em;color:#314d3f;margin:17px 0 8px}
+.t-lead{font-size:15px;line-height:1.85;margin:12px 0 18px}
+.t-cols{grid-template-columns:1fr;gap:7px;margin:0 0 13px}
+.t-col{display:flex;gap:12px;align-items:baseline;border:0;padding:0;background:none}
+.t-col b{flex:0 0 42px;color:#526f5d;font-size:13px}.t-col span{font-size:12px;line-height:1.65}
+.big,.bbtn.main,#clock{background:#3c6351}.big{border-radius:7px;box-shadow:0 4px 12px #25483633}
+.big:hover,.bbtn.main:hover{background:#486e58;box-shadow:0 5px 18px #25483633}.t-today{justify-content:flex-start}.t-foot{font-size:10px;color:#727966}
+#near-interact{border-color:#a1b59f}.tb-l,.tbtn,.goal,.bag,#actBar{background-color:#fffbeded}.hs:not(.rain) .dot{animation:none}.hs{font-size:12px}
+#recipes{position:fixed;z-index:8;right:clamp(10px,3vw,52px);bottom:8vh;width:min(384px,calc(100vw - 20px));max-height:80dvh;overflow:auto;padding:17px;border-radius:12px;border:1px solid #d4ceb8;box-shadow:0 9px 35px #22352942;background:#fffbedf7}
+#recipes header,#recipes footer{display:flex;align-items:center;justify-content:space-between;gap:10px}#recipes h2{font:700 25px SimSun,serif;margin:0}
+#recipe-list{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin:12px 0}
+#recipe-list button{padding:0 0 6px;border:1px solid #d4d6c2;border-radius:6px;background:#faf7e9;color:#334b3e;font-size:12px}
+#recipe-list button:hover{border-color:#597760;background:#e7ecd9}
+#recipe-list img{display:block;width:100%;border-radius:5px 5px 0 0;margin-bottom:3px}
+#grill-bar button:disabled{opacity:.56;cursor:default}.at-grill #keys,.at-grill #side,.at-grill #actBar{visibility:hidden}
+#meal-count[hidden],#seasoning[hidden]{display:none!important}
+#zoom-tools{align-items:center}#pace[aria-pressed=true]{color:white;background:#496c55}
+@media(max-width:680px){#title{align-items:flex-end;padding:10px}.t-card{padding:16px;max-width:390px}.t-col b{flex-basis:41px}.t-kicker{font-size:11px}h1{font-size:50px;margin:5px 0}.t-lead,.t-cols{margin:5px 0}.t-today{margin:6px 0}.big{padding:8px 22px}.t-foot{display:none}#recipes{bottom:45px;width:min(335px,94vw)}#side{top:76px}#topbar .tb-r{flex-wrap:wrap;justify-content:flex-end}#grill-bar{width:min(400px,97vw);bottom:44px;border-radius:12px;padding:8px}#help .h-card{max-height:92dvh;overflow:auto}}
+
+#title{background:linear-gradient(90deg,rgba(26,45,38,.34),rgba(30,45,36,.05) 50%,transparent);padding:clamp(16px,4vw,78px)}
+#title .t-card{background:#fffcf1f5;border:1px solid #fff9dcdb;box-shadow:0 13px 55px #173a3042;padding:clamp(20px,2.3vw,36px);border-radius:5px 25px 5px 5px;width:min(375px,100%)}
+#title h1{margin:16px 0;font-size:clamp(65px,6.3vw,100px);letter-spacing:.09em}
+#title .t-lead{font:16px/1.7 "Microsoft YaHei",sans-serif;color:#3a5044;margin:0 0 20px}
+#title .t-kicker{display:flex;align-items:center;gap:8px;color:#566c56}
+#title .t-cols{padding:15px 0 13px;border-top:1px solid #cccdbb;border-bottom:1px solid #cccdbb;margin:0}
+#title .t-col{gap:10px}#title .t-col b{white-space:nowrap}#title .t-col span{color:#576453}
+#title .t-today{display:flex;gap:6px;align-items:center;margin:16px 0}
+#title .t-today b{padding:3px 6px;background:none;border:0;color:#395748}
+#btnReroll{margin-left:auto;padding:5px 12px;box-shadow:none;border-radius:6px}
+#btnStart{width:100%;padding:13px 24px;border-radius:7px;font-size:16px;letter-spacing:3px}
+#topbar .tbtn,#topbar .tb-l,.goal,.bag,#actBar,#zoom-tools .tbtn,#near-interact{background:#fffcf1ee;border:1px solid #d1d4bd;color:#32493e;border-radius:8px;box-shadow:0 2px 12px #1d342a13}
+#topbar .tbtn:hover,#zoom-tools .tbtn:hover{background:#fffef6}
+#topbar .tb-l{font-size:13px}#place{font-size:14px}#clock,#envTag,.tag{border-radius:5px}
+#side{width:248px}.goal,.bag{font-size:12px}.it{font-size:12px}
+#keys{border:0;background:#263a32cf;border-radius:5px;color:#fffbed;font-size:12px;padding:7px 14px}
+#zoom-tools #viewMode,#zoom-tools #pace{font-size:13px;font-weight:600}
+#zoom-tools #viewMode{display:flex;align-items:center;gap:6px}
+#viewMode kbd{font:600 11px system-ui;border:1px solid #7e9381;border-radius:4px;padding:1px 4px}
+#viewMode:disabled{display:none!important}
+@media(max-width:1050px){#keys{display:none}}
+@media(max-width:600px){#viewMode kbd{display:none}}
+#zoom-tools #viewMode[aria-pressed=true],#zoom-tools #pace[aria-pressed=true]{background:#315d4b;color:#fff}
+#narr{background:#fffdf3f5;border-radius:12px}#nTip{color:#727364}
+#actBar{padding:6px 9px;border-radius:7px}#actBar .bbtn{padding:5px 8px;border-color:transparent;border-radius:4px;background:#e8eddf;color:#375042;font-size:12px}
+#actBar .bbtn:hover{background:#dbe7d4}#actBar .bar-t{font-size:12px}
+@media(max-width:680px){#title .t-card{padding:16px;max-height:90dvh}#title .t-col span{font-size:12px}#title h1{font-size:48px;margin:10px 0}#title .t-lead{margin:5px 0;font-size:13px}#title .t-cols{padding:8px 0}#side{width:205px}#title .t-today{margin:8px 0}#btnStart{padding:10px}#actBar{gap:2px;bottom:54px}#actBar .bar-t{display:none}}
+
+#genderPanel .g-card{background:var(--card);border:1px solid var(--line);border-radius:22px;padding:26px 30px 20px;max-width:440px;width:88vw;box-shadow:0 20px 60px rgba(60,40,20,.35);text-align:center;color:#5b4636}
+#genderPanel .g-t{font-size:20px;letter-spacing:2px;margin-bottom:18px}
+#genderPanel .g-opts{display:flex;gap:14px;justify-content:center}
+#genderPanel .g-opt{flex:1;border:2px solid var(--line);background:#fffdf6;border-radius:16px;padding:20px 10px;cursor:pointer;color:#5b4636;font-family:inherit;transition:transform .15s,border-color .15s}
+#genderPanel .g-opt:hover{border-color:#c98b5a;transform:translateY(-2px)}
+#genderPanel .g-opt b{display:block;font-size:19px;letter-spacing:4px;margin-bottom:6px}
+#genderPanel .g-opt span{font-size:13px;color:#8a7460}
+#genderPanel .g-tip{margin-top:14px;font-size:12px;color:#a0907c}
+</style>
+</head>
+<body>
+<canvas id="gl"></canvas>
+<div id="vignette"></div>
+<div id="mood"></div>
+<div id="warm"></div>
+<div id="labels"></div>
+<div id="affPops"></div>
+
+<div id="hud" class="hide">
+  <div id="topbar">
+    <div class="tb-l"><span id="clock">17:40</span><span id="envTag">夏 · 晴</span><span id="place">北岸桥头</span>
+      <span class="stat" id="statSta" title="体力：走动会消耗，坐下或躺下恢复"><i>体力</i><b><u></u></b><em>100</em></span>
+      <span class="stat" id="statMood" title="心情：室内、晒太阳、和小动物同学待在一起会变好"><i>心情</i><b><u></u></b><em>60</em></span></div>
+    <div class="tb-r">
+      <button id="btnEnv" class="tbtn">环境</button>
+      <button type="button" class="tbtn" id="meal-count" hidden>食盒 0</button>
+      <button id="btnRel" class="tbtn" aria-expanded="false" aria-controls="relPanel" title="看看和同学、小动物的关系">关系 <span id="rel-count">0</span></button>
+      <button id="btnField" class="tbtn" aria-expanded="false" aria-controls="fieldbook">随身册 <span id="field-count">0</span></button>
+      <button id="btnHelp" class="tbtn">操作</button>
+      <button id="btnSnd" class="tbtn">音效：开</button>
+      <button id="btnReset" class="tbtn">重新开始</button>
+    </div>
+  </div>
+  <div id="side">
+    <div class="goal"><span class="tag">眼下</span><span id="goal"></span></div>
+    <div class="bag"><span class="tag">背包</span><div id="bag"></div></div>
+  </div>
+  <div id="keys">WASD 移动　轻按 Ctrl 切换步速　拖动转视角　E 互动</div>
+  <div id="zoom-tools" aria-label="步速与镜头"><button type="button" id="viewMode" class="tbtn" aria-pressed="false" aria-keyshortcuts="F5" title="切换到第一人称（F5）"><kbd>F5</kbd><span>第三人称</span></button><button id="pace" class="tbtn" aria-pressed="false">步速 · 步行</button><button id="btnFurther" class="tbtn" aria-label="拉远视角">−</button><button id="btnCloser" class="tbtn" aria-label="拉近视角">＋</button></div>
+  <button type="button" id="near-interact" class="tbtn hide"><kbd>E</kbd><span></span></button>
+</div>
+<div id="ambient-line" class="hide" role="status"></div>
+<section id="fieldbook" class="hide" aria-labelledby="field-title">
+  <header><h2 id="field-title">随身册</h2><button id="field-close" class="bbtn" type="button">合上</button></header>
+  <h3>步行去往</h3>
+  <div id="field-routes"></div>
+  <h3>在岛上记下的事</h3>
+  <div id="field-notes"></div>
+</section>
+<section id="relPanel" class="hide" aria-labelledby="rel-title">
+  <header><h2 id="rel-title">关系</h2><button id="rel-close" class="bbtn" type="button">合上</button></header>
+  <p class="rel-tip">搭话、一起玩、坐在一起，好感都会慢慢涨。满 50 就是好朋友：同学会陪你待着，小动物会一直跟着你。</p>
+  <h3>同学</h3>
+  <div id="rel-npcs"></div>
+  <h3>小动物</h3>
+  <div id="rel-pets"></div>
+</section>
+
+<div id="narr" class="hide">
+  <div class="n-head"><span id="nSpeaker">旁白</span></div>
+  <div class="n-text" id="nText"></div>
+  <div class="n-choices" id="nChoices"></div>
+  <div class="n-tip" id="nTip">点击这段文字继续</div>
+</div>
+
+<div id="bars">
+  <div id="goBar" class="bar hide">
+    <span class="bar-t" id="goStatus">轮到你了（黑子）</span>
+    <button class="bbtn" id="goRestart">重新摆一局</button>
+    <button class="bbtn" id="goResign">认输</button>
+    <button class="bbtn main" id="goLeave">起身</button>
+  </div>
+  <div id="oriBar" class="bar hide">
+    <span class="bar-t" id="oriStatus">折纸</span>
+    <button class="bbtn main" id="oriNext">折下一步</button>
+    <button class="bbtn" id="oriLeave">不折了</button>
+  </div>
+  <div id="sunBar" class="bar hide">
+    <span class="bar-t" id="sunStatus">阳光房</span>
+    <button class="bbtn main" data-a="sun">晒太阳</button>
+    <button class="bbtn" data-a="lake">看湖</button>
+    <button class="bbtn" data-a="listen">闭眼听一会儿</button>
+    <button class="bbtn" data-a="dream">发呆</button>
+    <button class="bbtn" data-a="lie">躺下</button>
+    <button class="bbtn" data-a="up">起身</button>
+  </div>
+  <div id="benchBar" class="bar hide">
+    <span class="bar-t">湖边长椅</span>
+    <button id="benchDream" class="bbtn" type="button">发呆</button>
+    <button id="benchLie" class="bbtn" type="button">躺下</button>
+    <button id="benchUp" class="bbtn" type="button">起身</button>
+  </div>
+  <div id="musicBar" class="bar hide">
+    <select id="musicTrack" aria-label="选择音乐"></select>
+    <button id="musicPlay" class="bbtn" type="button">播放</button>
+    <label style="display:flex;align-items:center;gap:5px;font-size:12px">音量<input id="musicVolume" type="range" min="0" max="1" step="0.05"></label>
+    <span id="musicStatus" role="status"></span>
+  </div>
+</div>
+
+<div id="bookPanel" class="hide">
+  <div class="bk-head">
+    <div><span id="bkTitle">书名</span><span id="bkSub"></span></div>
+    <button class="bbtn" id="bkClose">合上书</button>
+  </div>
+  <div class="bk-page" id="bkPage"></div>
+  <div class="bk-nav">
+    <button class="bbtn" id="bkPrev">上一页</button>
+    <span id="bkPageNo">第 1 页</span>
+    <button class="bbtn" id="bkNext">下一页</button>
+  </div>
+  <div class="bk-marks">
+    <div class="bk-marks-t">书里夹着的书签</div>
+    <div id="bkMarks"></div>
+  </div>
+  <div class="bk-form hide" id="bkForm">
+    <textarea id="bkText" maxlength="60" placeholder="写给下一个读到这一页的人……"></textarea>
+    <div class="bk-row">
+      <input id="bkName" maxlength="10" placeholder="署名（可不填）">
+      <div id="bkColors"></div>
+    </div>
+    <div class="bk-row">
+      <button class="bbtn main" id="bkSave">夹进书里</button>
+      <button class="bbtn" id="bkCancel">再想想</button>
+    </div>
+  </div>
+  <div class="bk-row">
+    <button class="bbtn main" id="bkAdd">夹一枚书签</button>
+    <button class="bbtn" id="bkShare">导出 / 导入书签</button>
+  </div>
+</div>
+
+<div id="shareModal" class="hide">
+  <div class="sh-card">
+    <div class="sh-t">书签的导出与导入</div>
+    <p>书签保存在这台电脑的浏览器里。把下面这段文字发给同学，对方在游戏里点「导入」，就能看到你留的言。</p>
+    <textarea id="shText" spellcheck="false"></textarea>
+    <div class="bk-row">
+      <button class="bbtn main" id="shCopy">复制</button>
+      <button class="bbtn" id="shImport">导入这段文字里的书签</button>
+      <button class="bbtn" id="shClose">关闭</button>
+    </div>
+    <div class="sh-msg" id="shMsg"></div>
+  </div>
+</div>
+
+<div id="envPanel" class="hide">
+  <div class="env-t">环境</div>
+  <div class="env-row"><span class="env-k">季节</span><div id="envSeason" class="env-opts"></div></div>
+  <div class="env-row"><span class="env-k">天气</span><div id="envWeather" class="env-opts"></div></div>
+  <div class="env-row"><span class="env-k">时间</span><input id="envTime" type="range" min="0" max="1439" step="5" value="1060"><span id="envClock">17:40</span></div>
+  <div class="env-row"><span class="env-k">流速</span><div id="envRate" class="env-opts"></div></div>
+  <div class="env-row env-btns">
+    <button id="envRandom" class="bbtn" type="button">随机一天</button>
+    <button id="envClose" class="bbtn main" type="button">关闭</button>
+  </div>
+</div>
+
+<section id="recipes" class="hide" aria-label="烧烤菜单">
+<header><h2>岛南烧烤桌</h2><button class="bbtn" id="recipe-close">离开</button></header>
+<div id="recipe-list"></div>
+<footer><span>选一串放上烤网</span><button class="bbtn" id="recipe-more">看全部九种</button></footer>
+</section>
+<div id="grill-bar" class="bar hide" aria-label="烧烤台操作">
+  <span id="grill-status" class="bar-t" role="status"></span>
+  <progress id="grill-meter" value="0" max="1" aria-label="这一面的烘烤进度"></progress>
+  <button class="bbtn" id="seasoning">调味 · 原味</button>
+  <button class="bbtn main" id="grill-turn">翻面</button>
+  <button class="bbtn" id="grill-leave">离开</button>
+</div>
+<div id="toasts"></div>
+
+<div id="actBar" class="bar hide">
+  <span class="bar-t">动作</span>
+  <button class="bbtn" data-a="wave">挥手</button>
+  <button class="bbtn" data-a="stretch">伸懒腰</button>
+  <button class="bbtn" data-a="cheer">蹦一下</button>
+  <button class="bbtn" data-a="sit">坐下</button>
+  <button class="bbtn" data-a="lie">躺下</button>
+</div>
+
+<div id="title" class="overlay">
+  <div class="t-card">
+    <div class="t-kicker"><span class="title-mark">东九湖</span>　湖心岛的一天</div>
+    <h1>栖页</h1>
+    <p class="t-lead">书读到第 52 页，今天该还了。<br>过了桥，先去窗边坐一会儿吧。</p>
+    <div class="t-cols">
+      <div class="t-col"><b>怎么走</b><span>轻按一下 Ctrl 切换步行和疾跑，再用 WASD、方向键或点地面移动。F5 切换第一、第三人称。拖动转视角，滚轮或双指缩放。</span></div>
+      <div class="t-col"><b>怎么玩</b><span>空格跳跃，走近按 E 互动。滑梯入口需再确认一次。</span></div>
+      <div class="t-col"><b>去哪儿</b><span>过桥上楼，或沿岛岸走一圈。打开随身册可查看地点和沿途见闻。</span></div>
+    </div>
+    <div class="t-today">抵达 <b id="title-arrival">17:40</b>　<b id="todayLabel">夏 · 晴</b><button id="btnReroll" class="tbtn" type="button">换一天</button></div>
+    <button id="btnStart" class="big">从北岸出发</button>
+
+  </div>
+</div>
+
+
+<div id="genderPanel" class="overlay hide">
+  <div class="g-card">
+    <div class="g-t">今天想以谁的样子上岛？</div>
+    <div class="g-opts">
+      <button class="g-opt" data-g="girl" type="button"><b>女生</b><span>长发 · 暖粉外套</span></button>
+      <button class="g-opt" data-g="boy" type="button"><b>男生</b><span>短发 · 橙色外套</span></button>
+    </div>
+    <div class="g-tip">选好就出发；点右上角「重新开始」可以再换一次</div>
+  </div>
+</div>
+<div id="moodPanel" class="overlay hide">
+  <div class="g-card">
+    <div class="g-t">现在，你的心情有多少？</div>
+    <input id="moodRange" type="range" min="0" max="100" step="1" value="60">
+    <div class="g-tip"><b id="moodVal">60</b> / 100 · 写满 80，就可以回到现实世界</div>
+    <button class="big small" id="moodOk" type="button">就这样</button>
+  </div>
+</div>
+<div id="help" class="overlay hide">
+  <div class="h-card">
+    <div class="h-t">操作说明</div>
+    <div class="h-grid">
+      <div><b>走动</b><span>轻按 Ctrl 切换步行和疾跑，松开后用 WASD 或方向键移动。右下角“步速”也能切换。</span></div>
+      <div><b>点击移动</b><span>点地面，小人会自己走过去；跨层会自己找楼梯或踏步</span></div>
+      <div><b>视角</b><span>按 F5 或点右下角的人称按钮切换视角。拖动转头，滚轮或双指缩放。</span></div>
+      <div><b>互动</b><span>点浮出来的标签，或走近后按 E</span></div>
+      <div><b>跳一下</b><span>空格；在滑梯上按空格是举手</span></div>
+      <div><b>上下楼</b><span>从二、三层平台走到滑梯口。先按 E，再按一次滑下；也可点击两次。</span></div>
+      <div><b>进屋</b><span>沿门洞直接走进走出，也可点门口的标签</span></div>
+      <div><b>书签</b><span>首层共读桌可以还书、翻阅和留言，书签保存在当前浏览器</span></div>
+      <div><b>动作</b><span>屏幕下方可以挥手、伸懒腰、蹦一下、坐下、躺下；一走动就站起来</span></div>
+      <div><b>小动物</b><span>岛上有小狗团子和小鸭扁扁，可以摸、喂饼干、抱起来</span></div>
+      <div><b>同学</b><span>七位同学在地图里走动、坐下、看书，点他们的名字就能搭话</span></div>
+      <div><b>环境</b><span>右上角可以换季节、换天气、拖时间、调时间流速，或者随机一天</span></div>
+    </div>
+    <button id="helpClose" class="big small">知道了</button>
+  </div>
+</div>
+
+<div id="ending" class="overlay hide">
+  <div class="e-card">
+    <div class="e-kicker" id="eKicker">湖边入夜</div>
+    <h2 id="eTitle">留言灯亮了</h2>
+    <div id="eText"></div>
+    <div id="eEggs"></div>
+    <div class="e-btns">
+      <button id="btnLook" class="big small ghost">再逛逛</button>
+      <button id="btnAgain" class="big small">重新开始</button>
+    </div>
+  </div>
+</div>
+
+<div id="fade"></div>
+<div id="err"></div>
+
